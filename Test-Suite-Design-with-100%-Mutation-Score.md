@@ -1,5 +1,7 @@
 The source code and especially the test suite provides an example with 100% mutation score. 
 
+Some of the inferior implementation choices were made deliberately for demonstration purposes and are described for knowledge sharing in this article. It's generally not recommended to do it that way if there are better or cleaner alternatives.
+
 ## Mocks vs TestHarness
 
 One of the design goals of the test suite was to avoid the use of mocking. The testsuite makes heavy use of test harnesses provided by the SonarQube test API as well as custom test harnesses. 
@@ -7,11 +9,19 @@ One of the design goals of the test suite was to avoid the use of mocking. The t
 However there was one case - the [ReportCollectorTest](https://github.com/devcon5io/mutation-analysis-plugin/blob/99de83352d7e3196a5668452770259d380d5620f/src/test/java/ch/devcon5/sonar/plugins/mutationanalysis/sensors/ReportCollectorTest.java#L240) - where the use of mocking was inevitable to induce an IOException on filesystem level.
 For all other tests we accomplished to arrange the test setups using standard APIs of SonarQube, Java and test harnesses.
 
+As conclusion for pursuing the no/less mock approach, it's definitely recommendable to reduce the use of mocks to the bare minimum. It simplifies the test-preparation code, provides much cleaner tests and in some cases even faster tests. 
+Nevertheless, mocks are still usefull on clear boundaries of the system or for cases that are otherwise not or only with high costs doable.
+
 ## Effects on the code base
 
 The code base also provides some example of the (negative) effects of 100% mutation score when all mutation operators Pitest provides are enabled. In other words, a "killing spree", aiming at 100% mutation score, might end up in _less good_ code. For this plugin we did it on purpose for demonstration effects and the cases were rather rare. In the following sections we'd like to share our insights.
 
-### Removing optimizations
+The effects on the code base could be summarized in two categories:
+
+- de-optimization (shortcuts in control flow)
+- bloating code (varargs and enums, extraction of utility methods)
+
+### De-optimizations
 In some situations, short-cut code had to be removed because the existence of it was an equivalent mutation. 
 For instance a check `list.isEmpty()` is unnecessary if later on a stream iterates on zero elements. 
 
@@ -23,9 +33,6 @@ list.stream()....
 ```
 
 In "normal" such a removal - especially when it actually provides a performance optimization - is not recommendable, because it may prevent a much more expensive operation, such as creating a stream.
-
-### Bloating code
-While writing the tests, there were two cases where changing the code to kill otherwise un-killable mutants was inevitable: varargs and enums with constructors.
 
 ### Varargs
 The uses of varargs (i.e. `method(String... args)`) produces compiler-generated artifacts which Pitest (at least in version 1.4) does not recognize as such and mutates them. But there are no means for killing them. 
@@ -82,6 +89,10 @@ Replacing this with a an array `onlyOnLanguages(new String[]{"java", "kotlin"})`
 So we sought for a way to create the array without using varargs or array-initializers. Therefore we created a helper method `toArray` that accepted fixed number of argument, creates a list from it and used the Stream API to stream/collect the list into an array. 
 
 ```java
+descriptor.onlyOnLanguages(toArray("java", "kotlin"));
+
+//...
+
 private String[] toArray(String element1, String element2) {
     final List<String> list = new ArrayList<>();
     list.add(element1);
@@ -89,6 +100,8 @@ private String[] toArray(String element1, String element2) {
     return list.stream().toArray(String[]::new);
 }
 ```
+
+
 
 Calling `toArray(new String[0])` directly on the list would introduce another mutation on the  1 argument, which again is equivalent as the toArray only uses the array to the get the type of the array.
 
