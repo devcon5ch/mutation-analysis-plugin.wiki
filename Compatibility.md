@@ -2,10 +2,11 @@ Compatibility Matrix
 --------------------
 | Sonarqube version       | Mutation Analysis version  |
 |-------------------------|----------------------------|
-| Sonarqube 7.1,7.2,7.2.1,7.3 | 1.2.1 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.2.1/mutation-analysis-plugin-1.2.1.jar)) |
-| Sonarqube 6.7.x  (LTS)  | 1.2.1 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.2.1/mutation-analysis-plugin-1.2.1.jar)) |
+| Sonarqube 7.1,7.2,7.2.1,7.3 | 1.3 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.2.1/mutation-analysis-plugin-1.2.1.jar)) |
+| Sonarqube 6.7.x*  (LTS)  | 1.3 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.2.1/mutation-analysis-plugin-1.2.1.jar)) |
 | Sonarqube < 6.7         | not supported              |
 
+*) the Kotlin support for 6.7 is limited to metrics. The rules are not active and can not be activated.
 
 The minimum requirement is an arbitrary choice to encourage the use of the latest LTS release. We also aim to support the latest version, too.
 
