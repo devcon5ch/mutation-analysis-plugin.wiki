@@ -79,7 +79,18 @@ descriptor.onlyOnLanguages("java", "kotlin");
 ```
 Replacing this with a an array `onlyOnLanguages(new String[]{"java", "kotlin"})` doesn't the kill the Off-by-one Super Mutant ("Substituted 2->3").
 
-So we sought for a way to create the array without using varargs or array-initializers.
+So we sought for a way to create the array without using varargs or array-initializers. Therefore we created a helper method `toArray` that accepted fixed number of argument, creates a list from it and used the Stream API to stream/collect the list into an array. 
+
+```java
+private String[] toArray(String element1, String element2) {
+    final List<String> list = new ArrayList<>();
+    list.add(element1);
+    list.add(element2);
+    return list.stream().toArray(String[]::new);
+}
+```
+
+Calling `toArray(new String[0])` directly on the list would introduce another mutation on the  1 argument, which again is equivalent as the toArray only uses the array to the get the type of the array.
 
 An example of this can be found in 
 [PitestSensor](https://github.com/devcon5io/mutation-analysis-plugin/blob/99de83352d7e3196a5668452770259d380d5620f/src/main/java/ch/devcon5/sonar/plugins/mutationanalysis/sensors/PitestSensor.java#L106)
