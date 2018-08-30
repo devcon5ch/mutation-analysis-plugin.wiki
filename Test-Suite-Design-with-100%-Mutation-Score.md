@@ -9,7 +9,7 @@ For all other tests we accomplished to arrange the test setups using standard AP
 
 ## Effects on the code base
 
-The code base also provides some example of the (negative) effects of 100% mutation score. In other words, a "killing spree", aiming at 100% mutation score, might end up in _less good_ code. For this plugin we did it on purpose for demonstration effects and the cases were rather rare. In the following sections we'd like to share our insights.
+The code base also provides some example of the (negative) effects of 100% mutation score when all mutation operators Pitest provides are enabled. In other words, a "killing spree", aiming at 100% mutation score, might end up in _less good_ code. For this plugin we did it on purpose for demonstration effects and the cases were rather rare. In the following sections we'd like to share our insights.
 
 ### Removing optimizations
 In some situations, short-cut code had to be removed because the existence of it was an equivalent mutation. 
@@ -41,14 +41,14 @@ context.addExtensions(Class1.class, Class2.class, Class3.class);
 ```
 The InlineConst-Mutator generates mutations like  "Substituted 1->0", "Substituted 2->3" etc
 
-With a like this
+With a test like this
 ```java
 List<Class> extensions = context.getExtensions();
 assertEquals(Class1.class, extensions.get(0));
 assertEquals(Class2.class, extensions.get(0));
 assertEquals(Class3.class, extensions.get(0));
 ```
-These could be killed. However a big disadvantage is, that this specification is not needed as the order does not matter. Another effect is, that does not even kill _all_ mutants. For some reasons, an additional mutation is generated that mutates a constant beyond the size of the array (for varargs[3]  something like "Substituted 3->4" is produced) which is not killable - an "Off-by-one Super-Mutant" -  true nightmare in computer science (naming wise and off-by-one wise :).
+the mutants could be killed - some of it. However a big disadvantage is, that this specification is not needed as the order does not matter. Another effect is, that does not even kill _all_ mutants. For some reasons, an additional mutation is generated that mutates a constant beyond the size of the array (for varargs[3]  something like "Substituted 4->5" is produced) which is not killable - a "Off-by-one Super-Mutant" -  a true nightmare in computer science (naming wise and off-by-one wise :).
 
 #### Alternative Methods
 The option is to search for alternate methods to use. For example the SonarQube plugin API provides a way to add Extensions class by class, see [MutationAnalysisPlugin](https://github.com/devcon5io/mutation-analysis-plugin/blob/99de83352d7e3196a5668452770259d380d5620f/src/main/java/ch/devcon5/sonar/plugins/mutationanalysis/MutationAnalysisPlugin.java#L121).
@@ -95,10 +95,78 @@ Calling `toArray(new String[0])` directly on the list would introduce another mu
 An example of this can be found in 
 [PitestSensor](https://github.com/devcon5io/mutation-analysis-plugin/blob/99de83352d7e3196a5668452770259d380d5620f/src/main/java/ch/devcon5/sonar/plugins/mutationanalysis/sensors/PitestSensor.java#L106)
 
+### Enums with Constructors
+Another type of mutant that is impossible to kill occurs on enums that use a constructor with parameters and the parameter is assigned to an enum field.
 
-#### Enums with Constructors
-### Extraneous Code & Over-SpecificationIn on
+```java
+enum Examples {
 
-#### StreamSupport
+ ONE("1"),
+ TWO("2"),
+ ; 
+ String number;
+ Example(String number){
+   this.number = number; //this assignment gets removed by Pitest
+ }
+ public String getNumber(){
+   return number;
+ }
+}
+```
 
-#### VarArgs order
+I'm not entirely sure about how the JVM deals with it internally, but I assume as enum are immutable they maybe get inlined and any change on the byte code have effect on the code once used.
+
+But enums have an alternative way of providing values through accessor methods and that is by defining the method abstract and implement on every literal. This has no unkillable mutants, but somewhat bloats the code. 
+
+For example (the above enum) 
+```java
+enum Examples {
+
+ ONE {
+   @Override public String getNumber(){
+     return "1";
+   }
+ },
+ TWO {
+   @Override public String getNumber(){
+     return "2";
+   }
+ },
+ ; 
+ public abstract String getNumber();
+
+}
+```
+
+### Extraneous Code 
+
+Some code has killable mutants, but the mutants are _effectively_ equivalent.
+For example the class `java.util.stream.StreamSupprt` has a method `stream(Spliterator, boolean)` that may be used to transfor an Iterator to a stream. The boolean flag indicates whether the stream is parallel (true) or sequential (false)
+
+Unless the iterator is not thread safe, both options are effectively equivalent (except from performance perspective in some cases). 
+
+- Any "downgrade" from parallel to sequential is equivalent
+- Any "upgrade" from sequential to parallel is equivalent if the Iterator / the underlying datastructure is thread safe
+
+A solution we used is to extract the creation of Streams from an Iterable using StreamSupport in a utility class and write a dedicated test for this class, that tests for paralell/sequential Streams.
+
+Example
+```java
+public static <T> Stream<T> sequentialStream(Iterable<T> elements){
+  return StreamSupport.stream(elements.spliterator(), false);
+}
+
+public static <T> Stream<T> parallelStream(Iterable<T> elements){
+  return StreamSupport.stream(elements.spliterator(), true);
+}
+```
+and test it with
+```java
+Stream<String> stream = sequentialStream(Arrays.asList("one", "two"));
+assertFalse(stream.isParallel());
+
+Stream<String> stream = parallelStream(Arrays.asList("one", "two"));
+assertTrue(stream.isParallel());
+```
+
+see [Streams](https://github.com/devcon5io/mutation-analysis-plugin/blob/v1.3/src/main/java/ch/devcon5/sonar/plugins/mutationanalysis/Streams.java)
