@@ -44,4 +44,10 @@ If you're using custom profile, you may activate the Mutation Capabilities by ad
    2. Select Tag _mutation-operator_ (maybe you have to search for it)
    3. Click on _Bulk change_
    4. Activate in your profile
+4. Activate your Quality Profile
+   * Either set it as default
+   * Or assign it explicitly to your analysis project
+
+
+
 
