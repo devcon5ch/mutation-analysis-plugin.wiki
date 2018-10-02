@@ -52,8 +52,8 @@ With a test like this
 ```java
 List<Class> extensions = context.getExtensions();
 assertEquals(Class1.class, extensions.get(0));
-assertEquals(Class2.class, extensions.get(0));
-assertEquals(Class3.class, extensions.get(0));
+assertEquals(Class2.class, extensions.get(1));
+assertEquals(Class3.class, extensions.get(2));
 ```
 the mutants could be killed - some of it. However a big disadvantage is, that this specification is not needed as the order does not matter. Another effect is, that does not even kill _all_ mutants. For some reasons, an additional mutation is generated that mutates a constant beyond the size of the array (for varargs[3]  something like "Substituted 4->5" is produced) which is not killable - a "Off-by-one Super-Mutant" -  a true nightmare in computer science (naming wise and off-by-one wise :).
 
