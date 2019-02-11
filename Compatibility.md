@@ -2,8 +2,9 @@ Compatibility Matrix
 --------------------
 | Sonarqube version       | Mutation Analysis version  |
 |-------------------------|----------------------------|
-| Sonarqube 7.1,7.2,7.2.1,7.3 | 1.3 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.3/mutation-analysis-plugin-1.3.jar)) |
-| Sonarqube 6.7.x*  (LTS)  | 1.3 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.3/mutation-analysis-plugin-1.3.jar)) |
+| Sonarqube 7.6           | (upcoming)
+| Sonarqube 7.1-7.5       | 1.3 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.3/mutation-analysis-plugin-1.3.jar)) |
+| Sonarqube 6.7.x*  (LTS) | 1.3 ([download](https://github.com/devcon5io/mutation-analysis-plugin/releases/download/v1.3/mutation-analysis-plugin-1.3.jar)) |
 | Sonarqube < 6.7         | not supported              |
 
 [All versions](https://github.com/devcon5io/mutation-analysis-plugin/releases)
