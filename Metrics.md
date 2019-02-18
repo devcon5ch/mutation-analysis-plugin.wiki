@@ -42,6 +42,7 @@ provide a better indication of the overall kill ratio accross the entire project
 - _Mutations: Total % (beta)_ - Same as _Total Mutations_ but in % to see the distribution of the mutations across your project. This enables a TreeMap view in 
 SonarQube which allows a better visual representation of the hotspots in your codebase.
 
+- _Test: Executions_ - The number of tests that were executed in order to try to kill the mutant. High number indicate a not well-targeted test (or a surviving mutant), while low numbers indicate, the test is a precise specification of the semantics in the code. 
 - _Test: Kills_ - Number of Mutations killed by a specific tests, with a per-test drill-down. This might indicate a weakness in your test suite where
 most of the tests is done by one or a few tests.
 Note that Pitest aborts a mutation run for a single mutant if one test killed it to improve execution time. This _first_ test is displayed in this measure. 
